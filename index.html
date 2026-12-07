@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mah Card — Executive Digital Business Cards</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --panel: #0d1119;
+      --gold: #d4af37;
+      --crimson: #ff1744;
+      --text: #f8f5ec;
+      --muted: #a69f8c;
+      --border: rgba(212, 175, 55, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at 18% 12%, rgba(212,175,55,0.12), transparent 42%),
+                  radial-gradient(circle at 85% 88%, rgba(255,23,68,0.08), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      width: 100%;
+      padding: 20px clamp(20px, 5vw, 64px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(11, 14, 20, 0.72);
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      font-size: 16px;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1.5px solid var(--gold);
+      background: rgba(212,175,55,0.12);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .status {
+      font-size: 11px;
+      color: #10b981;
+      border: 1px solid rgba(16,185,129,0.5);
+      background: rgba(16,185,129,0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      padding: clamp(28px, 5vw, 64px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.1;
+      font-weight: 900;
+      margin-bottom: 18px;
+      letter-spacing: -0.5px;
+    }
+    h1 span { color: var(--gold); }
+    .desc {
+      font-size: clamp(13px, 1.4vw, 15px);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 62ch;
+      margin-bottom: 28px;
+    }
+    .lookup-box {
+      display: flex;
+      gap: 10px;
+      max-width: 520px;
+      width: 100%;
+      margin-bottom: 28px;
+    }
+    .lookup-box input {
+      flex: 1;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .lookup-box input:focus { border-color: var(--gold); }
+    .lookup-box button {
+      background: var(--gold);
+      color: #07090d;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .lookup-box button:hover { filter: brightness(1.08); }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 640px;
+    }
+    .feat {
+      background: rgba(13, 17, 25, 0.8);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .feat-title {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .feat-text {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .preview-card {
+      width: 100%;
+      background: linear-gradient(135deg, #0e1015 0%, #1a1710 100%);
+      border: 1.5px solid var(--gold);
+      border-radius: 24px;
+      padding: clamp(22px, 3vw, 34px);
+      box-shadow: 0 24px 64px rgba(212, 175, 55, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+    .preview-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .mono {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      border: 1.5px solid var(--gold);
+      background: rgba(212,175,55,0.12);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+    .card-name { font-size: 22px; font-weight: 900; }
+    .card-role { font-size: 12px; color: var(--gold); margin-top: 3px; }
+    .card-bio { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(212,175,55,0.1);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    footer {
+      width: 100%;
+      padding: 16px clamp(20px, 5vw, 64px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr; }
+      .lookup-box { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">MC</div>
+      <span>MAH CARD</span>
+    </div>
+    <div class="status">ONLINE SYNC ACTIVE</div>
+  </header>
+
+  <main>
+    <section>
+      <div class="hero-tag">EXECUTIVE DIGITAL IDENTITY // QR VAULT</div>
+      <h1>One Card. <span>Every Link.</span> Instant QR.</h1>
+      <p class="desc">
+        Mah Card turns your phone into a luxury digital business card. Share your full profile or selective link-only QR codes — works 100% offline, with instant live cloud sync.
+      </p>
+
+      <form class="lookup-box" onsubmit="event.preventDefault(); const id = document.getElementById('cid').value.trim(); if (id) window.location.href = '/c/' + encodeURIComponent(id);">
+        <input id="cid" type="text" placeholder="Enter a Mah Card ID to open..." autocomplete="off" />
+        <button type="submit">OPEN CARD ↗</button>
+      </form>
+
+      <div class="features">
+        <div class="feat">
+          <div class="feat-title">SELECTIVE QR</div>
+          <div class="feat-text">Share your whole profile or pick specific links &amp; contact fields per QR.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-title">OFFLINE FIRST</div>
+          <div class="feat-text">Zero-bloat text profiles scan &amp; bookmark cleanly even with no signal.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-title">LIVE SYNC</div>
+          <div class="feat-text">Update your links once — anyone who scans or refreshes sees the latest.</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="preview-card">
+        <div class="card-top">
+          <div class="mono">MC</div>
+          <div>
+            <div class="card-name">Executive Profile</div>
+            <div class="card-role">Founder • Tw1sT Projects</div>
+          </div>
+        </div>
+        <p class="card-bio">
+          Scan a Mah Card QR code with your phone camera or the Mah Card Android app to view links and bookmark contacts offline.
+        </p>
+        <div class="pills">
+          <span class="pill">GitHub ↗</span>
+          <span class="pill">Facebook ↗</span>
+          <span class="pill">LinkedIn ↗</span>
+          <span class="pill">Portfolio ↗</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>MAH CARD // v0.1.1</span>
+    <span>POWERED BY VERCEL + NEON POSTGRES</span>
+  </footer>
+</body>
+</html>
