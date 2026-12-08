@@ -30,8 +30,13 @@ export async function ensureSchema(sql) {
       code TEXT PRIMARY KEY,
       used_by TEXT,
       used_at TIMESTAMPTZ,
+      expires_at TIMESTAMPTZ DEFAULT (NOW() + INTERVAL '1 hour'),
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
+  `;
+  await sql`
+    ALTER TABLE invite_codes
+    ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ DEFAULT (NOW() + INTERVAL '1 hour')
   `;
 }
 
@@ -91,6 +96,6 @@ export function generateProfileId() {
 
 export function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-key');
 }

@@ -68,12 +68,19 @@
     .tag { font-size: 10px; padding: 4px 8px; border-radius: 999px; font-weight: 800; }
     .tag.open { background: rgba(16,185,129,0.16); color: #10b981; }
     .tag.used { background: rgba(255,82,82,0.16); color: #ff5252; }
+    .tag.exp { background: rgba(255,179,0,0.16); color: #ffb300; }
+    .meta { font-size: 10px; color: #8c8575; margin-top: 3px; }
+    button.danger {
+      background: transparent;
+      color: #ff6b6b;
+      border: 1px solid rgba(255,82,82,0.45);
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>MAH CARD // INVITE ADMIN</h1>
-    <p class="sub">Generate one-time account registration codes protected by your Vercel ADMIN_KEY.</p>
+    <p class="sub">Generate one-time account registration codes (valid for 1 hour) protected by your Vercel ADMIN_KEY.</p>
 
     <div class="box">
       <div class="row">
@@ -124,21 +131,41 @@
       }
       await loadInvites();
     }
+    async function revokeCode(code) {
+      const key = document.getElementById('key').value.trim();
+      if (!key) return setMsg('Enter your ADMIN_KEY first.', true);
+      const res = await fetch('/api/admin/invites?code=' + encodeURIComponent(code), {
+        method: 'DELETE',
+        headers: { 'x-admin-key': key }
+      });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.error || 'Failed to revoke.', true);
+      setMsg('Revoked invite code: ' + code);
+      await loadInvites();
+    }
     function renderList(invites) {
       const el = document.getElementById('list');
       if (!invites.length) {
         el.innerHTML = '<div style="color:#777;font-size:12px;">No invite codes yet.</div>';
         return;
       }
+      const now = Date.now();
       el.innerHTML = invites.map(inv => {
         const used = !!inv.used_by;
+        const expMs = inv.expires_at ? Date.parse(inv.expires_at) : null;
+        const expired = !used && (!!inv.is_expired || (expMs && expMs < now));
+        const minsLeft = (!used && !expired && expMs) ? Math.max(1, Math.ceil((expMs - now) / 60000)) : null;
+        const tagClass = used ? 'used' : (expired ? 'exp' : 'open');
+        const tagLabel = used ? 'CLAIMED' : (expired ? 'EXPIRED' : (minsLeft ? `AVAILABLE (${minsLeft}m left)` : 'AVAILABLE'));
         return `<div class="item">
           <div>
             <div class="code">${inv.code}</div>
+            <div class="meta">${used ? 'Claimed' : (expired ? 'Expired after 1h' : 'Valid for 1 hour from creation')}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px">
-            <span class="tag ${used ? 'used' : 'open'}">${used ? 'CLAIMED' : 'AVAILABLE'}</span>
-            ${!used ? `<button class="sec" style="padding:6px 10px;font-size:10px" onclick="navigator.clipboard.writeText('${inv.code}');setMsg('Copied ${inv.code}')">COPY</button>` : ''}
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="tag ${tagClass}">${tagLabel}</span>
+            ${!used && !expired ? `<button class="sec" style="padding:6px 10px;font-size:10px" onclick="navigator.clipboard.writeText('${inv.code}');setMsg('Copied ${inv.code}')">COPY</button>` : ''}
+            ${!used ? `<button class="danger" style="padding:6px 10px;font-size:10px" onclick="revokeCode('${inv.code}')">REVOKE</button>` : ''}
           </div>
         </div>`;
       }).join('');

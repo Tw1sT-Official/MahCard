@@ -20,10 +20,17 @@ export default async function handler(req, res) {
     const sql = getDb();
     await ensureSchema(sql);
 
-    // Validate one-time invite code
-    const inviteRows = await sql`SELECT code, used_by FROM invite_codes WHERE code = ${cleanCode}`;
+    // Validate one-time invite code (must exist, unused, and not expired)
+    const inviteRows = await sql`
+      SELECT code, used_by, expires_at, (expires_at IS NOT NULL AND expires_at < NOW()) AS is_expired
+      FROM invite_codes
+      WHERE code = ${cleanCode}
+    `;
     if (inviteRows.length === 0 || inviteRows[0].used_by !== null) {
       return res.status(403).json({ error: 'Invalid or already used invite code.' });
+    }
+    if (inviteRows[0].is_expired) {
+      return res.status(403).json({ error: 'This invite code has expired (codes are valid for 1 hour).' });
     }
 
     const existing = await sql`SELECT id FROM users WHERE email = ${cleanEmail}`;
@@ -35,15 +42,17 @@ export default async function handler(req, res) {
     const pwHash = hashPassword(password);
     const profilePayload = { ...(profile || { n: 'Mah Card User' }), id: userId };
 
-    // Atomically mark invite code used (guards against race conditions)
+    // Atomically mark invite code used (guards against race conditions & expiry)
     const claimed = await sql`
       UPDATE invite_codes
       SET used_by = ${userId}, used_at = NOW()
-      WHERE code = ${cleanCode} AND used_by IS NULL
+      WHERE code = ${cleanCode}
+        AND used_by IS NULL
+        AND (expires_at IS NULL OR expires_at > NOW())
       RETURNING code
     `;
     if (claimed.length === 0) {
-      return res.status(403).json({ error: 'Invite code was already claimed.' });
+      return res.status(403).json({ error: 'Invite code was already claimed or expired.' });
     }
 
     await sql`INSERT INTO users (id, email, password_hash) VALUES (${userId}, ${cleanEmail}, ${pwHash})`;
