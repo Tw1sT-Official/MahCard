@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mah Card — Admin Invite Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #07090d;
+      color: #f8f5ec;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: clamp(20px, 4vw, 48px);
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    h1 { color: #d4af37; font-size: 22px; letter-spacing: 2px; margin-bottom: 6px; }
+    .sub { color: #9c9583; font-size: 12px; margin-bottom: 24px; }
+    .box {
+      background: #0d1119;
+      border: 1px solid rgba(212,175,55,0.4);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input {
+      flex: 1;
+      min-width: 220px;
+      background: #07090d;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    button {
+      background: #d4af37;
+      color: #07090d;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.sec {
+      background: transparent;
+      color: #d4af37;
+      border: 1px solid rgba(212,175,55,0.5);
+    }
+    .msg { margin-top: 12px; font-size: 12px; color: #10b981; }
+    .msg.err { color: #ff5252; }
+    .list { display: grid; gap: 8px; margin-top: 12px; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #07090d;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      gap: 10px;
+    }
+    .code { font-size: 15px; font-weight: 900; letter-spacing: 1.5px; }
+    .tag { font-size: 10px; padding: 4px 8px; border-radius: 999px; font-weight: 800; }
+    .tag.open { background: rgba(16,185,129,0.16); color: #10b981; }
+    .tag.used { background: rgba(255,82,82,0.16); color: #ff5252; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>MAH CARD // INVITE ADMIN</h1>
+    <p class="sub">Generate one-time account registration codes protected by your Vercel ADMIN_KEY.</p>
+
+    <div class="box">
+      <div class="row">
+        <input id="key" type="password" placeholder="Enter your ADMIN_KEY..." />
+        <button onclick="generateCode(1)">+ GENERATE 1 CODE</button>
+        <button class="sec" onclick="loadInvites()">LOAD LIST</button>
+      </div>
+      <div id="msg" class="msg"></div>
+    </div>
+
+    <div class="box">
+      <div style="font-size:11px;color:#d4af37;font-weight:800;letter-spacing:1.5px;">INVITE CODES</div>
+      <div id="list" class="list">
+        <div style="color:#777;font-size:12px;">Enter ADMIN_KEY and click LOAD LIST or GENERATE.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setMsg(text, isErr = false) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = isErr ? 'msg err' : 'msg';
+    }
+    async function loadInvites() {
+      const key = document.getElementById('key').value.trim();
+      if (!key) return setMsg('Enter your ADMIN_KEY first.', true);
+      const res = await fetch('/api/admin/invites', { headers: { 'x-admin-key': key } });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.error || 'Failed to load.', true);
+      renderList(data.invites || []);
+      setMsg('Loaded ' + (data.invites || []).length + ' invite codes.');
+    }
+    async function generateCode(count) {
+      const key = document.getElementById('key').value.trim();
+      if (!key) return setMsg('Enter your ADMIN_KEY first.', true);
+      const res = await fetch('/api/admin/invites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+        body: JSON.stringify({ count })
+      });
+      const data = await res.json();
+      if (!res.ok) return setMsg(data.error || 'Failed to generate.', true);
+      const code = (data.created || [])[0];
+      if (code) {
+        navigator.clipboard?.writeText(code).catch(() => {});
+        setMsg('Generated & copied: ' + code);
+      }
+      await loadInvites();
+    }
+    function renderList(invites) {
+      const el = document.getElementById('list');
+      if (!invites.length) {
+        el.innerHTML = '<div style="color:#777;font-size:12px;">No invite codes yet.</div>';
+        return;
+      }
+      el.innerHTML = invites.map(inv => {
+        const used = !!inv.used_by;
+        return `<div class="item">
+          <div>
+            <div class="code">${inv.code}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="tag ${used ? 'used' : 'open'}">${used ? 'CLAIMED' : 'AVAILABLE'}</span>
+            ${!used ? `<button class="sec" style="padding:6px 10px;font-size:10px" onclick="navigator.clipboard.writeText('${inv.code}');setMsg('Copied ${inv.code}')">COPY</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

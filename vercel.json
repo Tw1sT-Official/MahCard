@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/c/:id", "destination": "/api/card?id=:id" }
+    { "source": "/c/:id", "destination": "/api/card?id=:id" },
+    { "source": "/admin", "destination": "/admin.html" }
   ]
 }

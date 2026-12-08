@@ -25,6 +25,25 @@ export async function ensureSchema(sql) {
       updated_at TIMESTAMPTZ DEFAULT NOW()
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS invite_codes (
+      code TEXT PRIMARY KEY,
+      used_by TEXT,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `;
+}
+
+export function generateInviteCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const pick = (n) => {
+    const bytes = crypto.randomBytes(n);
+    let out = '';
+    for (let i = 0; i < n; i++) out += chars[bytes[i] % chars.length];
+    return out;
+  };
+  return `MC-${pick(4)}-${pick(4)}`;
 }
 
 export function hashPassword(password) {
@@ -73,5 +92,5 @@ export function generateProfileId() {
 export function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-key');
 }

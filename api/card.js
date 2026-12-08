@@ -279,7 +279,6 @@ export default async function handler(req, res) {
     <div class="card">
       <div class="identity">
         <div class="top">
-          <div class="mono">${mono}</div>
           <div>
             <h1>${name}</h1>
             ${role ? `<div class="role">${role}</div>` : ''}
